@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Snake vs Lettuce</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="game-shell" aria-label="Snake arcade game">
+      <h1 class="game-title">Snake vs Lettuce</h1>
+      <section class="scorebar" aria-label="Game stats">
+        <div>
+          <span class="label">Score</span>
+          <strong id="score">0</strong>
+        </div>
+        <div>
+          <span class="label">Best</span>
+          <strong id="best">0</strong>
+        </div>
+        <div>
+          <span class="label">Level</span>
+          <strong id="level">1</strong>
+        </div>
+        <label class="speed-field">
+          <span class="label">Speed</span>
+          <select id="speedSelect" aria-label="Game speed">
+            <option value="210">Old Man</option>
+            <option value="145">Slow</option>
+            <option value="105" selected>Normal</option>
+            <option value="75">Fast</option>
+            <option value="52">Insane</option>
+          </select>
+        </label>
+        <button id="pauseButton" class="icon-button" type="button" aria-label="Pause game" title="Pause">
+          <span aria-hidden="true">||</span>
+        </button>
+      </section>
+
+      <section class="board-wrap">
+        <canvas id="game" width="600" height="600" aria-label="Snake game board with bright green lettuce"></canvas>
+        <div id="overlay" class="overlay">
+          <h2>Snake vs Lettuce</h2>
+          <label id="nameField" class="name-field">
+            <span class="label">Snake Name</span>
+            <input id="snakeNameInput" type="text" maxlength="12" value="Pinkie" autocomplete="off">
+          </label>
+          <p id="overlayText">Name your snake, then press Start</p>
+          <div class="start-actions">
+            <button id="startButton" type="button">Start</button>
+            <button id="interludeButton" class="secondary-button" type="button">Show Interlude</button>
+            <button id="demoButton" class="secondary-button" type="button">Demo</button>
+          </div>
+        </div>
+      </section>
+      <p id="statusMessage" class="status-message" aria-live="polite"></p>
+
+      <section class="controls" aria-label="Touch controls">
+        <button class="control ghost" type="button" aria-hidden="true" tabindex="-1"></button>
+        <button class="control" type="button" data-direction="up" aria-label="Move up">▲</button>
+        <button class="control ghost" type="button" aria-hidden="true" tabindex="-1"></button>
+        <button class="control" type="button" data-direction="left" aria-label="Move left">◀</button>
+        <button class="control" type="button" data-direction="down" aria-label="Move down">▼</button>
+        <button class="control" type="button" data-direction="right" aria-label="Move right">▶</button>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
