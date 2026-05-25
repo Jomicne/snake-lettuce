@@ -29,6 +29,8 @@ const interludeFrameMs = 14;
 const interludeLettuceCount = 480;
 const immediateMoveCooldownMs = 45;
 const starGuardBlockerCount = 5;
+const goldStarCandidatePadding = 2;
+const goldStarTopCandidateFraction = 0.35;
 const demoLevel = 12;
 const demoFrameMs = 52;
 const demoMinDurationMs = 15000;
@@ -1229,20 +1231,29 @@ function createLettuces(count) {
 }
 
 function createGoldStar() {
-  const edgeTiles = [];
+  const candidateTiles = [];
 
-  for (let index = 1; index < tileCount - 1; index += 1) {
-    edgeTiles.push({ x: index, y: 1 });
-    edgeTiles.push({ x: tileCount - 2, y: index });
-    edgeTiles.push({ x: index, y: tileCount - 2 });
-    edgeTiles.push({ x: 1, y: index });
+  for (let y = goldStarCandidatePadding; y < tileCount - goldStarCandidatePadding; y += 1) {
+    for (let x = goldStarCandidatePadding; x < tileCount - goldStarCandidatePadding; x += 1) {
+      candidateTiles.push({ x, y });
+    }
   }
 
-  const challengingTiles = edgeTiles
+  const challengingTiles = candidateTiles
     .filter((candidate) => !isOccupied(candidate))
     .sort((first, second) => starChallengeScore(second) - starChallengeScore(first));
 
-  return challengingTiles[0] || null;
+  if (challengingTiles.length === 0) {
+    return null;
+  }
+
+  const topCandidateCount = Math.max(
+    1,
+    Math.ceil(challengingTiles.length * goldStarTopCandidateFraction),
+  );
+  const topCandidates = challengingTiles.slice(0, topCandidateCount);
+
+  return topCandidates[randomInt(0, topCandidates.length - 1)] || null;
 }
 
 function addGoldStarGuardBlockers() {
@@ -1369,14 +1380,22 @@ function starChallengeScore(position) {
   const nearestLettuceDistance = Math.min(
     ...lettuces.map((lettuce) => Math.abs(position.x - lettuce.x) + Math.abs(position.y - lettuce.y)),
   );
-  const cornerPressure = Math.min(
-    position.x,
-    position.y,
-    tileCount - 1 - position.x,
-    tileCount - 1 - position.y,
+  const distanceFromCenter =
+    Math.abs(position.x - (tileCount - 1) / 2) + Math.abs(position.y - (tileCount - 1) / 2);
+  const cornerDistance = Math.min(
+    Math.abs(position.x) + Math.abs(position.y),
+    Math.abs(tileCount - 1 - position.x) + Math.abs(position.y),
+    Math.abs(position.x) + Math.abs(tileCount - 1 - position.y),
+    Math.abs(tileCount - 1 - position.x) + Math.abs(tileCount - 1 - position.y),
   );
 
-  return distanceFromSnakeHead(position) * 2 + nearestLettuceDistance - cornerPressure + Math.random();
+  return (
+    distanceFromSnakeHead(position) * 1.6 +
+    nearestLettuceDistance +
+    cornerDistance * 0.6 -
+    distanceFromCenter * 0.35 +
+    Math.random() * 10
+  );
 }
 
 function isObstacleTile(position) {
